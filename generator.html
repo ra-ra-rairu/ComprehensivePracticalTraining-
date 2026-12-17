@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>おとプロ帳 文章メーカー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="generator.css">
+</head>
+<body>
+<div id="app">
+  <a class="backlink" id="back" href="index.html" hidden>← プロフ帳にもどる</a>
+  <h1>文章メーカー</h1>
+  <p class="lead">選ぶだけで、プロフ帳風の文章ができるよ♪</p>
+
+  <div id="questions"></div>
+
+  <div class="block tones">
+    <h2>文章の雰囲気</h2>
+    <div class="chips" id="tones"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn ghost" id="reset">リセット</button>
+    <button class="btn" id="make">つくる！</button>
+  </div>
+
+  <section id="result" aria-live="polite">
+    <div class="page">
+      <i class="rings"></i>
+      <p id="text"></p>
+    </div>
+    <div class="actions"><button class="btn" id="copy">コピーする</button></div>
+  </section>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+/* ========== 質問 ========== */
+// type: one = 1つ選ぶ / many = いくつでも / star = 5段階
+const Q = [
+  {t:'この曲と出会ったきっかけは？', type:'one', req:true, o:['友達・家族に教えてもらった','SNSや動画サイトで見つけた','ドラマ・アニメ・映画で知った','お店・テレビ・ラジオで流れていた','ライブ・イベントで聴いた','気づいたら知っていた']},
+  {t:'初めて聴いたときの印象は？', type:'one', o:['一瞬で好きになった','じわじわ好きになった','最初はピンとこなかった','何度も聴くうちにハマった']},
+  {t:'よく聴いていた時期は？', type:'many', o:['小学生以前','中学生','高校生','大学・専門学校','社会人','最近']},
+  {t:'聴くと思い出す場面は？', type:'many', o:['通学・通勤の道','自分の部屋','夜の街','海・山・自然','電車・車の中','学校・職場','旅行・お出かけ']},
+  {t:'この曲と結びついている人は？', type:'many', o:['友達','家族','恋人・好きな人','先生・先輩','自分ひとりの思い出','特にいない']},
+  {t:'一番好きな部分は？', type:'many', req:true, o:['イントロ','サビ','歌詞','メロディ','歌声','演奏・リズム','間奏・アウトロ']},
+  {t:'心が動くのは、どんなところ？', type:'many', o:['歌詞の言葉','声の響き','曲の盛り上がり','懐かしさ','切なさ','安心感']},
+  {t:'聴いて、気持ちはどう変わった？', type:'many', o:['元気が出た','落ち着いた','泣けた','前向きになれた','懐かしくなった','気持ちが整理できた']},
+  {t:'人にすすめたい度は？', type:'star', hint:['自分だけの秘密にしたい','ちょっと気になる人にだけ','聴いてみてほしい','かなりおすすめ','今すぐ聴いてほしい！']},
+  {t:'この曲は自分にとってどんな存在？', type:'one', req:true, o:['お守り','相棒','思い出の栞','元気の源','癒やし','宝物']},
+];
+
+/* ========== 文章テンプレート（質問の順に10文） ========== */
+const T = [
+ {n:'かしこまった',
+  s:['この曲との出会いは、{v}でございます。','初めて聴いた際の印象は、{v}でした。','特に{v}の頃に、よく聴いておりました。','聴くと、{v}の情景が思い浮かびます。','思い出に登場するのは、{v}です。','特に好きな部分は、{v}です。','心が動かされるのは、{v}でございます。','聴いたことで、{v}という変化がありました。','おすすめ度は、{v}でございます。','私にとってこの曲は、{v}のような存在です。']},
+ {n:'ざっくばらん',
+  s:['出会いは{v}ってやつ。','聴いた最初の印象は{v}って感じ。','{v}の頃によく聴いてたかな。','聴くと{v}が頭に浮かぶ。','思い出に出てくるのは{v}。','ここが好き！って部分は{v}。','グッとくるのは{v}。','聴いたら{v}って変化があった。','人にすすめたい度は{v}！','自分にとっては{v}みたいなもの！']},
+ {n:'温和',
+  s:['きっかけは{v}です。','初めて聴いたときは、{v}という感じでした。','{v}のころに、よく聴いていました。','聴くと、{v}の景色を思い出します。','思い出の中にいるのは、{v}です。','特に好きなところは、{v}です。','心がじんわり動くのは、{v}です。','聴いたあとは、{v}という気持ちになりました。','おすすめ度は{v}です。','わたしにとってこの曲は、{v}のような存在です。']},
+ {n:'おしゃれ',
+  s:['出会いのかたちは、{v}。','はじまりの印象は、{v}。','{v}の季節に、寄り添ってくれた。','目を閉じると、{v}が浮かぶ。','記憶の中にいるのは、{v}。','惹かれるのは、{v}。','胸に残るのは、{v}。','聴き終えたあと、{v}という余韻。','おすすめ度、{v}。','この曲は、わたしの{v}。']},
+ {n:'カジュアル',
+  s:['出会いのきっかけは{v}だよ。','初めて聴いたときは{v}だったな。','{v}の頃によく聴いてたよ。','聴くと{v}を思い出すんだ。','思い出に出てくるのは{v}だよ。','好きなところは{v}だよ。','心が動くのは{v}かな。','聴いたら{v}って気持ちになったよ。','すすめたい度は{v}だよ！','自分にとっては{v}みたいな存在だよ。']},
+];
+
+/* ========== 状態 ========== */
+// プロフ帳の「文章メーカー」から開いたとき
+const DRAFT = 'oto-profchou-draft', GEN = 'oto-profchou-gentext';
+const fromEditor = new URLSearchParams(location.search).get('from') === 'editor';
+const $ = s => document.querySelector(s);
+let tone = 0;
+let ans = Q.map(q => q.type === 'star' ? 0 : []);
+if(fromEditor){
+  $('#back').hidden = false;
+  $('#copy').textContent = 'コピーして書きこむ';
+}
+
+/* ========== 画面の組み立て ========== */
+$('#tones').innerHTML = T.map((t, i) => `<button class="chip" data-i="${i}" aria-pressed="${i === tone}">${t.n}</button>`).join('');
+
+$('#questions').innerHTML = Q.map((q, i) => {
+  const req = q.req ? '<span class="req">おすすめ</span>' : '';
+  const sub = q.type === 'many' ? '<small>いくつでもOK</small>' : '';
+  const body = q.type === 'star'
+    ? `<div class="stars" data-q="${i}">${[1,2,3,4,5].map(n => `<button class="star" data-n="${n}" aria-label="${n}">★</button>`).join('')}<span class="hint"></span></div>`
+    : `<div class="chips" data-q="${i}">${q.o.map(o => `<button class="chip" aria-pressed="false">${o}</button>`).join('')}</div>`;
+  return `<div class="block"><h2>${q.t}${req}${sub}</h2>${body}</div>`;
+}).join('');
+
+/* ========== 入力の処理 ========== */
+$('#tones').onclick = e => {
+  const b = e.target.closest('.chip'); if(!b) return;
+  tone = +b.dataset.i;
+  document.querySelectorAll('#tones .chip').forEach(c => c.setAttribute('aria-pressed', c === b));
+  if($('#result').classList.contains('show')) make(false);  // 雰囲気を変えたらすぐ作り直す
+};
+
+$('#questions').onclick = e => {
+  const wrap = e.target.closest('[data-q]'); if(!wrap) return;
+  const i = +wrap.dataset.q, q = Q[i];
+  const star = e.target.closest('.star');
+  if(star){
+    const n = +star.dataset.n; ans[i] = ans[i] === n ? 0 : n;
+    paintStars(wrap, ans[i], q); return;
+  }
+  const b = e.target.closest('.chip'); if(!b) return;
+  const v = b.textContent, on = ans[i].includes(v);
+  if(q.type === 'one'){
+    ans[i] = on ? [] : [v];
+    wrap.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', ans[i][0] === c.textContent));
+  }else{
+    ans[i] = on ? ans[i].filter(x => x !== v) : [...ans[i], v];
+    b.setAttribute('aria-pressed', !on);
+  }
+};
+function paintStars(wrap, n, q){
+  wrap.querySelectorAll('.star').forEach((s, k) => s.classList.toggle('on', k < n));
+  wrap.querySelector('.hint').textContent = n ? q.hint[n - 1] : '';
+}
+
+/* ========== 文章の生成 ========== */
+const fmtVal = (q, v) => q.type === 'star'
+  ? '★'.repeat(v) + '☆'.repeat(5 - v)
+  : v.map(x => `「${x}」`).join('');
+
+function build(){
+  const t = T[tone], lines = [];
+  Q.forEach((q, i) => {
+    const v = ans[i];
+    if(q.type === 'star' ? v : v.length) lines.push(t.s[i].replace('{v}', fmtVal(q, v)));
+  });
+  return lines;
+}
+
+function make(scroll = true){
+  const lines = build();
+  const r = $('#result');
+  if(!lines.length){ toast('どれか1つ選んでみてね'); return; }
+  $('#text').textContent = lines.join('\n');
+  r.classList.add('show');
+  if(scroll) r.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+}
+$('#make').onclick = () => make(true);
+
+/* ========== コピー・リセット ========== */
+let tt;
+function toast(m){ const e = $('#toast'); e.textContent = m; e.hidden = false; clearTimeout(tt); tt = setTimeout(() => e.hidden = true, 2000); }
+
+$('#copy').onclick = async () => {
+  const text = $('#text').textContent;
+  if(fromEditor){ try{ localStorage.setItem(GEN, text); }catch(e){} }   // プロフ帳の「この曲について」に入れる
+  let ok = true;
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select();
+    ok = false; try{ ok = document.execCommand('copy'); }catch(_){}
+    ta.remove();
+  }
+  if(fromEditor){ toast('「この曲について」に入れるよ'); setTimeout(() => location.href = 'index.html', 900); }
+  else toast(ok ? 'コピーしました' : 'コピーできませんでした。長押しで選択してね');
+};
+
+$('#reset').onclick = () => {
+  if(!confirm('選んだ内容をリセットしますか？')) return;
+  ans = Q.map(q => q.type === 'star' ? 0 : []);
+  document.querySelectorAll('#questions .chip').forEach(c => c.setAttribute('aria-pressed', 'false'));
+  document.querySelectorAll('#questions .stars').forEach(w => paintStars(w, 0, null));
+  $('#result').classList.remove('show');
+  scrollTo({top: 0});
+};
+</script>
+</body>
+</html>
