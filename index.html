@@ -1,847 +1,113 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Otolio</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600&family=Zen+Maru+Gothic:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eee5d6">
+  <title>Otolio — おとプロ帳</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="app">
-  <header><button type="button" class="avatar" id="menuBtn" aria-label="プロフィールをひらく"></button><h1>Otolio</h1></header>
-
-  <main>
-    <!-- 交換 -->
-    <section id="v-ex" class="view">
-      <!-- 交換前：メニュー -->
-      <div id="exMenu" class="exs">
-        <h2 class="sh">交換に出している曲</h2>
-        <div class="ex-mine" id="exMine"></div>
-        <button class="bigbtn" id="exRandom">ランダム交換</button>
-        <button class="bigbtn pink" id="exAI">AIマッチング<small>同じタグなどで、相手を見つけるよ</small></button>
-        <div class="bigbtn lav">知り合いと交換
-          <div class="idrow"><input id="exId" type="text" placeholder="IDで検索" autocomplete="off" autocapitalize="none" aria-label="相手のID">
-            <button type="button" class="idgo" id="exFind" aria-label="さがす"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></div>
-          <small>デモ用ID：hinata / riku / mio / sora</small>
+  <div class="desk">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Otolio ホーム"><span class="brand-mark">♫</span><span>Otolio</span><small>おとプロ帳</small></a>
+      <div class="top-actions">
+        <button class="icon-btn" id="noticeBtn" aria-label="通知">♧<i id="noticeDot"></i></button>
+        <button class="avatar" id="profileBtn" aria-label="プロフィール">ひ</button>
+      </div>
+    </header>
+    <main id="app" class="app-shell">
+      <section class="view active" id="v-main">
+        <div class="greeting"><div><p class="eyebrow">YOUR MUSIC NOTEBOOK</p><h1>音楽の「すき」を、<br>交換しよう。</h1><p class="muted">好きな曲のこと、もっと誰かと話したくなる。</p></div><div class="sticker">♪<span>my<br>playlist</span></div></div>
+        <div class="segmented" role="tablist" aria-label="プロフ帳の種類">
+          <button class="segment active" data-owned="mine" role="tab" aria-selected="true">あなたのプロフ帳 <b id="mineCount">0</b></button>
+          <button class="segment" data-owned="received" role="tab" aria-selected="false">もらったプロフ帳 <b id="receivedCount">0</b></button>
         </div>
-      </div>
-      <!-- 交換前画面：上にスライド -->
-      <div id="exSlide" class="exs stage" hidden>
-        <div class="ill-wrap sc" id="slideCard" role="button" tabindex="0" aria-label="プロフ帳を上にスライドして交換する（キーボードは上矢印かEnter）"><div id="slideIll"></div><i class="trail"></i></div>
-        <div class="ex-msg"><b>上にスライド！</b><span>slide your profile card upward!</span></div>
-      </div>
-      <!-- 交換後画面1：タッチして開く -->
-      <div id="exGot" class="exs stage" hidden role="button" tabindex="0" aria-label="タップしてもらったプロフ帳を見る">
-        <div class="ill-wrap come" id="gotCard"></div>
-        <div class="ex-msg"><b>画面をタッチ！</b><span>tap your screen!</span></div>
-      </div>
-    </section>
+        <div class="toolbar">
+          <label class="field compact"><span>並び替え</span><select id="sortSelect"><option value="new">新しい順</option><option value="artist">アーティスト順</option><option value="likes">いいね順</option></select></label>
+          <label class="field compact"><span>アーティスト</span><select id="artistFilter"><option value="">すべて</option></select></label>
+        </div>
+        <div class="tag-filter"><span>タグで絞り込み</span><div id="mainTagFilters" class="chip-row"></div></div>
+        <div id="mainCards" class="card-grid"></div>
+        <button class="fab" id="createBtn" aria-label="プロフ帳を作成">＋</button>
+      </section>
 
-    <!-- メイン -->
-    <section id="v-main" class="view active">
-      <div class="floatbar">
-        <div id="ctl" class="ctl"></div>
-        <nav class="side">
-          <button data-side="mine" class="on">あなたのプロフ帳</button>
-          <button data-side="got">もらったプロフ帳</button>
-        </nav>
-      </div>
-      <div class="body">
-        <div id="grid" class="grid"></div>
-      </div>
-      <button class="fab" id="add" aria-label="プロフ帳を書く">＋</button>
-    </section>
+      <section class="view" id="v-ex">
+        <div class="section-head"><p class="eyebrow">TRADE YOUR MUSIC</p><h1>プロフ帳を交換</h1><p class="muted">あなたの「すき」を、誰かの「すき」と交換。</p></div>
+        <div class="paper exchange-paper">
+          <div class="tape"></div><h2>交換するプロフ帳を選んでね</h2>
+          <div id="exchangeChoices" class="exchange-choices"></div>
+          <div class="divider-label"><span>交換方法</span></div>
+          <div class="mode-grid">
+            <button class="mode-card selected" data-mode="random"><b>✦ ランダム交換</b><small>だれかの1枚と出会う</small></button>
+            <button class="mode-card" data-mode="match"><b>♡ AI風マッチング</b><small>タグの相性から選ぶ</small></button>
+            <button class="mode-card" data-mode="id"><b>⌕ IDで交換</b><small>相手を指定して探す</small></button>
+          </div>
+          <div id="idSearchWrap" class="field hidden"><label for="exchangeId">相手のユーザーID</label><input id="exchangeId" placeholder="例：hinata / riku / mio / sora"></div>
+          <button class="primary-btn full" id="startExchange">このプロフ帳を送る ↗</button>
+          <p class="tiny muted center">※デモ交換です。サンプルユーザーとの交換を再現します。</p>
+        </div>
+        <div id="exchangeResult" class="exchange-result hidden"></div>
+      </section>
 
-    <!-- 探す -->
-    <section id="v-search" class="view">
-      <div class="searchbar">
-        <div id="tagbar" class="chips"></div>
-        <button class="mag" id="mag" aria-label="キーワードで探す">🔍</button>
-      </div>
-      <input id="q" type="search" placeholder="曲名・アーティスト名で探す" hidden>
-      <div class="chips" id="sortbar"><button class="chip on" data-s="new">新着順</button><button class="chip" data-s="like">いいね順</button></div>
-      <div class="count" id="count"></div>
-      <div id="sgrid" class="grid"></div>
-    </section>
-  </main>
+      <section class="view" id="v-search">
+        <div class="section-head"><p class="eyebrow">FIND YOUR NEXT FAVORITE</p><h1>音楽をさがす</h1><p class="muted">まだ知らない「すき」に出会おう。</p></div>
+        <div class="search-box"><span>⌕</span><input id="searchInput" placeholder="曲名・アーティスト名で検索"><button id="clearSearch" aria-label="検索をクリア">×</button></div>
+        <div class="tag-filter"><span>タグ（複数選択でAND検索）</span><div id="searchTagFilters" class="chip-row"></div></div>
+        <div class="search-meta"><span id="searchCount">0件</span><select id="searchSort"><option value="new">新着順</option><option value="likes">いいね順</option></select></div>
+        <div id="searchCards" class="card-grid"></div>
+      </section>
 
-  <nav class="tabs" id="tabs" aria-label="メニュー">
-    <i class="lens" aria-hidden="true"></i>
-    <button data-tab="ex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"/></svg><span>交換</span></button>
-    <button data-tab="main" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17M12.5 9h3"/></svg><span>メイン</span></button>
-    <button data-tab="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>さがす</span></button>
-  </nav>
-</div>
+      <section class="view" id="v-profile">
+        <div class="profile-book" id="profileBook">
+          <div class="profile-face front">
+            <div class="profile-cover"><span class="cover-kicker">MY MUSIC PROFILE</span><div class="profile-avatar" id="profileAvatar">ひ</div><h1 id="profileName">ひなた</h1><p id="profileHandle">@hinata</p><p id="profileBio">音楽と喫茶店がすき。日々の「すき」を集めています。</p><div class="profile-tags" id="profileTags"></div><button id="flipProfile" class="outline-btn">裏面を見る ↻</button></div>
+          </div>
+          <div class="profile-face back"><h2>MY NOTEBOOK</h2><p class="muted">これまでに作ったプロフ帳</p><div id="profileAllCards" class="mini-grid"></div><button id="flipBack" class="outline-btn">表面に戻る ↻</button></div>
+        </div>
+        <div class="paper profile-settings"><h2>プロフィールを編集</h2>
+          <label class="field">ユーザーネーム<input id="editName" maxlength="20"></label>
+          <label class="field">ユーザーID<input id="editId" maxlength="20" pattern="[A-Za-z0-9_]{3,20}"></label>
+          <label class="field">自己紹介<textarea id="editBio" maxlength="120" rows="2"></textarea></label>
+          <button class="primary-btn" id="saveProfile">変更を保存</button>
+        </div>
+      </section>
 
-<div id="drawer" class="drawer" hidden><div class="dr-panel" tabindex="-1" role="dialog" aria-label="メニュー"></div></div>
-<div id="upv" class="pagev upv" hidden></div>
-<div id="subv" class="pagev sub" hidden></div>
-<div id="pagev" class="pagev" hidden></div>
-<div id="sheet" hidden></div>
-<div id="toast" hidden></div>
+      <section class="view" id="v-sub">
+        <div class="section-head"><p class="eyebrow">YOUR ACTIVITY</p><h1 id="subTitle">お知らせ</h1></div>
+        <div class="paper" id="subContent"></div>
+      </section>
 
-<script>
-/* ========== 設定・データ ========== */
-const TAG_GROUPS = [
-  {n:'雰囲気・感情・世界観', t:['明るい','楽しい','温かい','穏やか','優しい','爽やか','お洒落','力強い','弱々しい','懐かしい','不思議','騒々しい','可愛い','渋い','シリアス','緊張感','慎ましい','寂しい','切ない','冷たい','暗い','悲しい','怒り','恐ろしい','激しい','サイバー','ファンタジー','コメディー','悪意','怪しい','日常','情熱','冷静','淡白','希望','絶望','虚無']},
-  {n:'リズム・曲調', t:['フリー','三拍子','四拍子','変拍子','三連符','速い','遅い','一部速い','一部遅い','普通の速さ','軽快','鈍重','壮大','ポップ','ロック','メタル','ブルース','スイング','ファンク','ボサノバ','ジャズ','クラシック','デジタル','EDM','アンビエント','民族系','カントリー','アコースティック','和風','ノイズ','童謡','シネマ','ドラマ','ゲーム','ヒーリング']},
-  {n:'使用楽器', t:['ボーカル','コーラス','ピアノ','オルガン','その他鍵盤','E.ギター','E.ベース','A.ギター','A.ベース','弦楽器-高','弦楽器-低','金管楽器-高','金管楽器-低','木管楽器-高','木管楽器-低','旋律打楽器','ドラム','パーカッション','その他打楽器','シンセドラム','シンセリード','シンセパッド','ストリングス','その他シンセ','民族楽器','その他の楽器']}
-];
-const TAGS = TAG_GROUPS.flatMap(g => g.t);
-// 旧タグ → 新タグ（以前に保存したプロフ帳のタグを引き継ぐ）
-const OLD_TAGS = {しっとり:'穏やか', 元気:'明るい', 夜:'穏やか', 朝:'爽やか', ドライブ:'軽快', 泣ける:'悲しい', 作業用:'アンビエント', 恋愛:'切ない', 夏:'爽やか'};
-const migrateTags = a => [...new Set((a || []).map(t => OLD_TAGS[t] || t).filter(t => TAGS.includes(t)))];
-const KEY = 'oto-profchou-v1';
-
-// 他のユーザーの公開プロフ帳（サンプル。サーバーがないため仮のデータです）
-const OTHERS = [
-  {id:'o1',user:'ひなた',title:'ひだまりサイクル',artist:'ミドリノオト',folder:'ミドリノオト',tags:['楽しい','朝'],comment:'朝の通学路で聴くと一日が始まる感じがする。'},
-  {id:'o2',user:'ひなた',title:'夜更けのバスタブ',artist:'ミドリノオト',folder:'ミドリノオト',tags:['しっとり','夜'],comment:'お風呂で流すと全部どうでもよくなる。'},
-  {id:'o3',user:'りく',title:'海岸線ロード',artist:'サマーフラグ',folder:'サマーフラグ',tags:['ドライブ','夏','元気'],comment:'サビで窓を全開にしたくなる。'},
-  {id:'o4',user:'りく',title:'さよならの端っこ',artist:'ユキノシタ',folder:'ユキノシタ',tags:['切ない','泣ける'],comment:'二番のギターで毎回泣く。'},
-  {id:'o5',user:'みお',title:'ノスタルジア特急',artist:'ユキノシタ',folder:'ユキノシタ',tags:['懐かしい','しっとり'],comment:'中学生の頃の帰り道を思い出す曲。'},
-  {id:'o6',user:'みお',title:'カフェインと深夜2時',artist:'ネオンカレンダー',folder:'ネオンカレンダー',tags:['作業用','夜'],comment:'歌詞がないので集中できる。レポートのお供。'},
-  {id:'o7',user:'そら',title:'好きって言えたら',artist:'ネオンカレンダー',folder:'ネオンカレンダー',tags:['恋愛','切ない'],comment:'片思い中に出会った曲。'},
-  {id:'o8',user:'そら',title:'ハイライト・ジャンプ',artist:'サマーフラグ',folder:'サマーフラグ',tags:['元気','楽しい','夏'],comment:'テンションを上げたい時の一曲。'},
-  {id:'o9',user:'ひなた',title:'First Love',artist:'宇多田ヒカル',folder:'宇多田ヒカル',tags:['切ない','懐かしい'],comment:'何度聴いても胸がきゅっとなる、永遠の定番。',release:'1999-03-10'},
-  {id:'o10',user:'りく',title:'Lemon',artist:'米津玄師',folder:'米津玄師',tags:['切ない','悲しい'],comment:'サビの入りで毎回ぐっとくる。',release:'2018-02-12'},
-];
-
-// ジャケット画像（サンプル用のイラスト）
-function makeJacket(h){
-  const c = (d, s, l) => `hsl(${(h + d) % 360},${s}%,${l}%)`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="${c(0,70,85)}"/><circle cx="50" cy="46" r="30" fill="${c(20,85,65)}"/><circle cx="50" cy="46" r="4" fill="#2b2d5b"/><path d="M0 78Q25 62 50 76T100 70V100H0Z" fill="${c(150,40,65)}"/><path d="M0 90Q30 78 60 90T100 86V100H0Z" fill="${c(160,45,40)}"/></svg>`;
-  return 'data:image/svg+xml,' + encodeURIComponent(svg);
-}
-const DP = {name:'ユーザーネーム', uid:'user_id', icon:'', bio:'', genres:[]};
-const COLL = new Intl.Collator('ja');
-const UIDS = {ひなた:'hinata', りく:'riku', みお:'mio', そら:'sora'};
-OTHERS.forEach((o, i) => {
-  o.uid = UIDS[o.user]; o.jacket = makeJacket([40,200,15,260,330,170,350,100,20,50][i]);
-  o.tags = migrateTags(o.tags); o.release = o.release || `202${3 + i % 2}-0${1 + i}-1${i}`; o.likes = [48,12,31,27,19,8,23,40,36,52][i]; o.public = true; o.notes = [];
-});
-
-let state = load();
-[...state.mine, ...state.got].forEach(c => c.tags = migrateTags(c.tags));
-const ui = {side:'mine', folder:'', tags:[], q:'', exMine:null, exOther:null, exStep:'menu', received:null, sort:'new', sortMode:'created', fArtist:'', fTags:[]};
-
-function load(){
-  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(s && s.mine && s.got) return {liked:[], history:[], ...s, profile:{...DP, ...(s.profile || {})}}; }catch(e){}
-  return {mine:[], got:[], liked:[], history:[], profile:{...DP}};
-}
-function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
-
-/* ========== ヘルパー ========== */
-const $ = s => document.querySelector(s);
-const $$ = s => [...document.querySelectorAll(s)];
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const hue = s => { let h = 0; for(const c of String(s)) h = (h*31 + c.charCodeAt(0)) % 360; return h; };
-const findCard = id => [...state.mine, ...state.got, ...OTHERS].find(c => c.id === id);
-let toastTimer;
-function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.hidden = false;
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.hidden = true, 2200);
-}
-
-const okPrev = u => /^https:\/\/([\w-]+\.)*(itunes\.apple\.com|mzstatic\.com)\//.test(u || '');
-const okJk = s => /^(data:image\/|https:\/\/[\w.-]+\.mzstatic\.com\/)/.test(s || '');
-const likeCount = k => (OTHERS.find(o => o.id === k)?.likes || 0) + (state.liked.includes(k) ? 1 : 0);
-const mixW = (a, k) => a.map(v => Math.round(v + (255 - v) * k));
-const accStyle = (a, paper) => {
-  const ok = Array.isArray(a) && a.length === 3 && a.every(Number.isFinite);
-  const base = ok ? `--acc:rgb(${mixW(a,.62)});--acc2:rgb(${mixW(a,.45)});--avg:rgb(${mixW(a,.15)})` : '--acc:#ffd6e8;--acc2:#ffc2dc;--avg:#ffd6e8';
-  return base + ';--paper:' + (paper || (ok ? `rgb(${mixW(a,.8)})` : '#fbf9f5'));
-};
-function avgColor(src){   // 画像の色を平均して [r,g,b] を返す
-  return new Promise((res, rej) => {
-    const im = new Image(); im.onerror = rej;
-    if(/^https?:/.test(src)) im.crossOrigin = 'anonymous';
-    im.onload = () => {
-      try{
-        const n = 16, cv = document.createElement('canvas'); cv.width = cv.height = n;
-        const x = cv.getContext('2d'); x.drawImage(im, 0, 0, n, n);
-        const d = x.getImageData(0, 0, n, n).data; let r = 0, g = 0, b = 0, k = 0;
-        for(let i = 0; i < d.length; i += 4){ if(d[i+3] < 8) continue; r += d[i]; g += d[i+1]; b += d[i+2]; k++; }
-        k ? res([r, g, b].map(v => Math.round(v / k))) : rej();
-      }catch(e){ rej(e); }
-    };
-    im.src = src;
-  });
-}
-function cardHTML(c, showLikes){
-  const tags = (c.tags || []).slice(0, 3).map(t => `<em>${esc(t)}</em>`).join('');
-  const mark = c.from ? `<span class="from">${esc(c.from)}さんから</span>` : c.public === false ? '<span class="lock">非公開</span>' : '';
-  const pic = okJk(c.jacket) ? `<img src="${c.jacket}" alt="" loading="lazy">`
-    : `<span class="nopic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>`;
-  return `<div class="card" data-id="${c.id}" style="--h:${hue(c.title + c.artist)}"><i class="holes"></i>
-    <div class="cj">${pic}${mark}${showLikes ? `<span class="lk">♥ ${likeCount(c.id)}</span>` : ''}</div>
-    <b>${esc(c.title)}</b><span class="artist">${esc(c.artist) || '&nbsp;'}</span><div class="tags">${tags}</div></div>`;
-}
-function chip(label, on, attr){ return `<button class="chip${on?' on':''}" ${attr}>${esc(label)}</button>`; }
-
-/* ========== 画面切り替え ========== */
-const ORDER = ['ex','main','search'];
-let curTab = 'main';
-function showTab(name){
-  stopAudio();
-  if(pg) closePage();
-  if(up.open) closeUP();
-  curTab = name; $('#tabs').style.setProperty('--i', ORDER.indexOf(name));
-  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'v-' + name));
-  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
-  if(name === 'ex') showEx('menu');
-  if(name === 'main') renderMain();
-  if(name === 'search') renderSearch();
-}
-$$('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
-
-// タブバー：押している間は「レンズ」が膨らみ、指に合わせて動く（Apple Music風）
-const bar = $('#tabs');
-const idxAt = x => { const r = bar.getBoundingClientRect(), w = (r.width - 16) / 3; return Math.min(2, Math.max(0, (x - r.left - 8) / w - .5)); };
-bar.addEventListener('pointerdown', e => { bar.setPointerCapture(e.pointerId); bar.classList.add('press','drag'); bar.style.setProperty('--i', idxAt(e.clientX)); });
-bar.addEventListener('pointermove', e => { if(bar.classList.contains('drag')) bar.style.setProperty('--i', idxAt(e.clientX)); });
-bar.addEventListener('pointerup', e => { if(!bar.classList.contains('drag')) return; bar.classList.remove('press','drag'); showTab(ORDER[Math.round(idxAt(e.clientX))]); });
-bar.addEventListener('pointercancel', () => { bar.classList.remove('press','drag'); bar.style.setProperty('--i', ORDER.indexOf(curTab)); });
-
-/* ========== メイン画面 ========== */
-function renderMain(){
-  $$('.side button').forEach(b => b.classList.toggle('on', b.dataset.side === ui.side));
-  const list = state[ui.side];
-  const shown = viewCards(list);
-  const lab = [ui.fArtist, ui.fTags.map(t => '#' + t).join(' ')].filter(Boolean).join('・') || 'すべて';
-  $('#ctl').innerHTML = `<button type="button" class="sortb" id="sortBtn" aria-label="並び替え">${IC2.sort}</button><button type="button" class="filterb" id="filterBtn" aria-label="絞り込み">${IC2.menu}<span>${esc(lab)}</span></button>`;
-  $('#grid').innerHTML = shown.length ? shown.map(cardHTML).join('')
-    : `<p class="empty">${list.length ? '条件に合うプロフ帳がありません。' : ui.side === 'mine' ? 'まだプロフ帳がありません。<br>右下の ＋ から、好きな曲を1曲書いてみよう。' : 'もらったプロフ帳はまだありません。<br>「交換」タブで誰かと交換してみよう。'}</p>`;
-  $('#add').style.display = ui.side === 'mine' ? '' : 'none';
-  if(up.open) renderUP();
-}
-$$('.side button').forEach(b => b.onclick = () => { ui.side = b.dataset.side; ui.fArtist = ''; ui.fTags = []; renderMain(); });
-$('#ctl').onclick = e => { const b = e.target.closest('button'); if(!b) return; b.id === 'sortBtn' ? openSort() : openFilter(); };
-function openSort(){
-  openSheet(`<h2>並び順</h2><div class="opts"><button class="opt${ui.sortMode === 'created' ? ' on' : ''}" data-m="created">作成・交換順<small>新しいものが上</small></button><button class="opt${ui.sortMode === 'artist' ? ' on' : ''}" data-m="artist">アーティスト順<small>ABC・五十音</small></button></div>`);
-  $('#sheet .opts').onclick = e => { const b = e.target.closest('.opt'); if(!b) return; ui.sortMode = b.dataset.m; closeSheet(); renderMain(); };
-}
-function openFilter(){
-  const arts = [...new Set(state[ui.side].map(c => c.artist).filter(Boolean))].sort(COLL.compare);
-  openSheet(`<h2>絞り込み</h2><h3 class="fh">アーティスト</h3><div class="taglist" id="fa">${chip('すべて', !ui.fArtist, 'data-a=""')}${arts.map(a => chip(a, ui.fArtist === a, `data-a="${esc(a)}"`)).join('')}</div>
-    <h3 class="fh">タグ</h3><div class="taglist">${ui.fTags.map(t => `<span class="chip on">#${esc(t)}</span>`).join('')}<button class="chip add" id="fTag">＋ タグをえらぶ</button></div>
-    <div class="actions"><button class="btn ghost" id="fClear">すべてにもどす</button><button class="btn" id="fOk">とじる</button></div>`);
-  $('#fa').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; ui.fArtist = b.dataset.a; closeSheet(); renderMain(); };
-  $('#fTag').onclick = () => openTagPicker(ui.fTags, 'タグで絞りこむ', () => { renderMain(); openFilter(); });
-  $('#fClear').onclick = () => { ui.fArtist = ''; ui.fTags = []; closeSheet(); renderMain(); };
-  $('#fOk').onclick = closeSheet;
-}
-$('#grid').onclick = e => { const c = e.target.closest('.card'); if(c) openDetail(c.dataset.id); };
-$('#add').onclick = () => openEditor();
-
-/* ========== シート（タグ選択・交換の選択に使う） ========== */
-let sheetClose = null;
-function openSheet(html){ const s = $('#sheet'); s.innerHTML = `<div class="sheet">${html}</div>`; s.hidden = false; }
-function closeSheet(){ $('#sheet').hidden = true; if(sheetClose){ const f = sheetClose; sheetClose = null; f(); } }
-$('#sheet').onclick = e => { if(e.target.id === 'sheet') closeSheet(); };
-
-/* ========== プロフ帳ページ（見る・書く） ========== */
-const DRAFT = 'oto-profchou-draft', GEN = 'oto-profchou-gentext';
-const COMMENTS = ['サビのところ、わたしも大好き！','聴いてみたらすごく好きになった。教えてくれてありがとう','歌声がやさしくて、作業中にリピートしてる','ほかにもおすすめがあったら教えて！','ドライブで流したら最高だった！','この曲、わたしにも思い出があるよ'];
-const svg = (p, w = 18, sw = 2.2) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
-const IC = {
-  back: svg('<path d="M15 5l-7 7 7 7"/>', 22, 2.4),
-  plus: svg('<path d="M12 4v16M4 12h16"/>', 14, 3),
-  pen:  svg('<path d="M4 20l4-1 11-11-3-3L5 16l-1 4z"/>', 16),
-  note: svg('<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>', 38, 1.8),
-};
-const blank = () => ({preview:'', chorus:0, title:'', artist:'', release:'', jacket:'', tags:[], about:'', public:true, notes:[]});
-const aboutOf = c => c.about ?? c.comment ?? '';
-let pg = null;   // {id, mode:'view'|'edit', kind:'mine'|'got'|'other', d}
-
-function openPage(id, mode, draft){
-  const src = id ? findCard(id) : null;
-  if(id && !src) return;
-  const base = src ? {...blank(), ...src, about:aboutOf(src), tags:[...(src.tags||[])], notes:[...(src.notes||[])]} : blank();
-  const kind = !id || state.mine.some(x => x.id === id) ? 'mine' : state.got.some(x => x.id === id) ? 'got' : 'other';
-  pg = {id, mode, kind, d:{...base, ...(draft||{})}};
-  renderPage();
-  $('#pagev').hidden = false;
-  $('#pgScroll').scrollTop = 0;
-}
-const openDetail = id => openPage(id, 'view');
-$('#add').onclick = () => openPage(null, 'edit');
-
-function tagsHTML(){
-  const d = pg.d, ed = pg.mode === 'edit';
-  return d.tags.map(t => `<span class="t">#${esc(t)}</span>`).join('')
-    + (ed ? `<button type="button" class="addtag" id="pgTag">${IC.plus}タグをつける</button>` : (d.tags.length ? '' : '<span class="none">タグはまだありません</span>'));
-}
-
-function renderPage(){
-  const d = pg.d, ed = pg.mode === 'edit', mine = pg.kind === 'mine';
-  const badge = ed
-    ? `<button type="button" class="badge${d.public ? '' : ' off'}" id="pgPub" aria-label="公開・非公開を切りかえる">${d.public ? '公開中' : '非公開'}</button>`
-    : `<div class="badge${mine && !d.public ? ' off' : ''}">${mine ? (d.public ? '公開中' : '非公開') : pg.kind === 'got' ? esc(d.from || '')+'さんから' : esc(d.user || '')+'さん'}</div>`;
-  const field = (lab, id, cls, type, v, ph) => `<div><div class="lab">${lab}</div>` + (ed
-    ? `<input class="box ${cls}" id="${id}" type="${type}" ${type === 'text' ? 'maxlength="60" autocomplete="off"' : ''} value="${esc(v)}" placeholder="${ph}">`
-    : `<div class="box ${cls}">${esc(type === 'date' ? String(v).replace(/-/g, '.') : v) || '—'}</div>`) + '</div>';
-  const src = okJk(d.jacket) ? d.jacket : '';
-  const pic = src ? `<img class="img" src="${src}" alt="ジャケット写真">` : `<div class="img ph">${IC.note}</div>`;
-  const jacket = ed
-    ? `<button type="button" class="jk" id="pgJk" aria-label="ジャケット写真を選ぶ">${pic}<span class="cap">${src ? 'ジャケット' : 'タップして選ぶ'}</span></button><input type="file" id="pgFile" accept="image/*" hidden>`
-    : `<div class="jk">${pic}${okPrev(d.preview) ? `<button type="button" class="jkplay" id="pgPlay" data-play aria-label="サビを再生" aria-pressed="false">${IC.play}</button>` : ''}<span class="cap">ジャケット</span></div>`;
-  const about = ed
-    ? `<textarea class="ruled" id="pgAbout" maxlength="600" placeholder="この曲のことを書いてみよう">${esc(d.about)}</textarea>`
-    : `<div class="ruled">${esc(d.about) || '<span class="none">まだ書かれていません</span>'}</div>`;
-  const notes = d.notes.length
-    ? d.notes.map(n => `<div class="note"><div>${esc(n.text)}</div><div class="by">${esc(n.from)}</div></div>`).join('')
-    : `<p class="notes-empty">${mine ? '交換すると、相手からの付箋がここに貼られるよ。' : 'まだコメントはありません。'}</p>`;
-  const actions = pg.x ? '' : ed
-    ? '<button type="button" class="btn ghost" id="pgCancel">やめる</button><button type="button" class="btn" id="pgSave">保存する</button>'
-    : mine ? '<button type="button" class="btn" id="pgEdit">編集する</button><button type="button" class="btn ghost danger" id="pgDel">削除</button>'
-    : pg.kind === 'got' ? '<button type="button" class="btn ghost danger" id="pgDel">削除</button>' : '';
-  $('#pagev').innerHTML = `<div class="pg" id="pgScroll">
-    ${topBar(badge)}${pg.x ? '' : '<h1 class="tapetitle sm">profile</h1>'}
-    <div class="pc" style="${accStyle(d.accent, d.paper)}"><i class="rings"></i>
-      <div class="pc-head"><div class="pc-fields">
-        ${field('きょくめい','pgTitle','title','text',d.title,'曲名を入れてね（候補が出るよ）')}
-        ${ed ? '<div class="sugg" id="sugg" hidden></div>' : ''}
-        ${field('アーティスト','pgArtist','','text',d.artist,'アーティスト名')}
-        ${field('リリース日','pgRelease','','date',d.release,'')}
-      </div>${jacket}</div>
-      <div><h2 class="sh">タグ</h2><div class="tg" id="pgTags">${tagsHTML()}</div></div>
-      ${ed ? swatchesHTML(d) : ''}
-      ${ed && okPrev(d.preview) ? chorusHTML(d) : ''}
-      <div>${ed ? `<div class="sh2"><h2 class="sh">この曲について</h2><button type="button" class="mk" id="pgMaker">${IC.pen}文章メーカー</button></div>` : '<div class="sh2"><h2 class="sh">この曲について</h2></div>'}${about}</div>
-      ${mine || pg.kind === 'got' ? `<div><h2 class="sh">こうかん相手からのコメント</h2><div class="notes">${notes}</div></div>` : ''}
-    </div>
-    ${actions ? `<div class="pg-actions">${actions}</div>` : ''}
-  </div>`;
-  const ta = $('#pgAbout'); if(ta) autosize(ta);
-  syncPlayUI();
-}
-const PAPERS = ['#fbf9f5','#c9e8f0','#f9d9e3','#fbf0c2','#d8efd3','#e2dcf5'];
-const swatchesHTML = d => `<div><h2 class="sh">紙の色</h2><div class="sws" id="pgPaper">${PAPERS.map(p => `<button type="button" class="sw" data-p="${p}" style="background:${p}" aria-pressed="${d.paper === p}" aria-label="紙の色 ${p}"></button>`).join('')}<button type="button" class="sw auto" data-p="" aria-pressed="${!d.paper}" aria-label="おまかせ（ジャケ写の色）">自動</button></div></div>`;
-function topBar(badge){
-  if(!pg.x) return `<div class="pg-top"><button type="button" class="pg-back" id="pgBack" aria-label="もどる">${IC.back}</button><span></span>${badge}</div>`;
-  const k = pg.d.srcId || pg.d.id, liked = state.liked.includes(k), saved = state.got.some(c => c.srcId && c.srcId === pg.d.srcId);
-  return `<div class="pg-top x"><button type="button" class="rb" id="pgBack" aria-label="戻る">${IC.back}</button><span class="sp"></span>
-    ${okPrev(pg.d.preview) ? `<button type="button" class="rb" id="pgPlayX" data-play aria-label="サビを再生" aria-pressed="false">${IC.play}</button>` : ''}
-    <div class="rbw"><button type="button" class="rb like" id="pgLike" aria-pressed="${liked}" aria-label="いいね">${svg('<path d="M12 20.5s-7.5-4.6-7.5-10a4.3 4.3 0 0 1 7.5-2.8 4.3 4.3 0 0 1 7.5 2.8c0 5.4-7.5 10-7.5 10z"/>', 26, 2)}</button><span class="cnt" aria-label="いいね数">${likeCount(k)}</span></div>
-    <button type="button" class="rb" id="pgCmt" aria-label="コメント">${svg('<path d="M4 5h16v11H11l-5 4v-4H4z"/>', 26, 2)}</button>
-    <span class="rb sv" role="img" aria-label="自動で保存ずみ">${svg('<path d="M5 12l5 5 9-10"/>', 26, 2.6)}</span></div>`;
-}
-function autosize(el){ el.style.height = 'auto'; el.style.height = (el.scrollHeight + 4) + 'px'; }
-function collect(){
-  if(!pg || pg.mode !== 'edit') return;
-  Object.assign(pg.d, {title:$('#pgTitle').value.trim(), artist:$('#pgArtist').value.trim(), release:$('#pgRelease').value, about:$('#pgAbout').value.replace(/\s+$/, '')});
-}
-function rerender(){ collect(); const y = $('#pgScroll').scrollTop; renderPage(); $('#pgScroll').scrollTop = y; }
-function closePage(){ stopAudio(); $('#pagev').hidden = true; $('#pagev').classList.remove('ex'); pg = null; }
-
-function readImage(file){
-  return new Promise((res, rej) => {
-    const fr = new FileReader();
-    fr.onerror = rej;
-    fr.onload = () => {
-      const im = new Image(); im.onerror = rej;
-      im.onload = () => {
-        const k = Math.min(1, 360 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
-        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
-        cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-        res(cv.toDataURL('image/jpeg', .82));
-      };
-      im.src = fr.result;
-    };
-    fr.readAsDataURL(file);
-  });
-}
-
-// 「雰囲気・感情・世界観」は、気分（左右）× エネルギー（上下）のグラフでえらぶ
-const MOOD = {
-  tl:['激しい','騒々しい','怒り','恐ろしい','緊張感','悪意','怪しい'],
-  tr:['明るい','楽しい','爽やか','力強い','情熱','コメディー'],
-  bl:['寂しい','切ない','悲しい','暗い','冷たい','弱々しい','絶望','虚無'],
-  br:['穏やか','優しい','温かい','可愛い','懐かしい','希望','慎ましい'],
-  mid:['不思議','ファンタジー','サイバー','渋い','シリアス','冷静','淡白','日常','お洒落'],
-};
-function moodHTML(sel){
-  const cl = k => `<div class="cl">${MOOD[k].map(t => chip('#' + t, sel.includes(t), `data-t="${esc(t)}"`)).join('')}</div>`;
-  const q = (k, name) => `<div class="q ${k}"><b>${name}</b>${cl(k)}</div>`;
-  return `<div class="mood"><div class="mood-ax"><span>▲ 激しい・力強い</span></div>
-    <div class="quad">${q('tl','暗い × 激しい')}${q('tr','明るい × 力強い')}${q('bl','暗い × 穏やか')}${q('br','明るい × 穏やか')}</div>
-    <div class="mood-ax"><span>◀ ネガティブ</span><span>▼ 穏やか・静か</span><span>ポジティブ ▶</span></div>
-    <div class="q mid"><b>どちらでもない・世界観</b>${cl('mid')}</div></div>`;
-}
-// タグ追加タブ：カテゴリごとに切りかえて、いくつでもえらべる
-function openTagPicker(sel, title, onClose){
-  let gi = 0;
-  openSheet(`<h2>${title}</h2><div class="chips tptabs" id="tpTabs"></div><div class="taglist" id="tp"></div><p class="tpcount" id="tpN"></p>
-    <div class="actions"><button class="btn" id="tpOk">できた</button></div>`);
-  const draw = () => {
-    $('#tpTabs').innerHTML = TAG_GROUPS.map((g, i) => chip(g.n, i === gi, `data-g="${i}"`)).join('');
-    $('#tp').innerHTML = gi === 0 ? moodHTML(sel) : TAG_GROUPS[gi].t.map(t => chip('#' + t, sel.includes(t), `data-t="${esc(t)}"`)).join('');
-    $('#tpN').textContent = `えらんだタグ：${sel.length}個`;
-  };
-  draw();
-  $('#tpTabs').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; gi = +b.dataset.g; draw(); };
-  $('#tp').onclick = e => {
-    const b = e.target.closest('.chip'); if(!b) return;
-    const t = b.dataset.t; sel.includes(t) ? sel.splice(sel.indexOf(t), 1) : sel.push(t);
-    b.classList.toggle('on', sel.includes(t)); $('#tpN').textContent = `えらんだタグ：${sel.length}個`;
-  };
-  $('#tpOk').onclick = closeSheet;
-  sheetClose = onClose;
-}
-
-const PG = {
-  pgBack(){
-    if(pg.x){ closePage(); showEx('menu'); return; }
-    if(pg.mode === 'edit' && !pg.id){
-      collect(); const d = pg.d;
-      if((d.title || d.artist || d.about || d.jacket || d.tags.length) && !confirm('書いた内容はすてられます。もどりますか？')) return;
-    }
-    closePage();
-  },
-  pgPub(){ collect(); pg.d.public = !pg.d.public; const b = $('#pgPub'); b.textContent = pg.d.public ? '公開中' : '非公開'; b.classList.toggle('off', !pg.d.public); },
-  pgJk(){ $('#pgFile').click(); },
-  pgTag(){ collect(); openTagPicker(pg.d.tags, 'タグをえらぶ', rerender); },
-  pgMaker(){
-    collect();
-    try{ localStorage.setItem(DRAFT, JSON.stringify({id:pg.id, ts:Date.now(), d:pg.d})); localStorage.removeItem(GEN); }
-    catch(e){ toast('下書きを保存できなかったので、移動をやめました'); return; }
-    location.href = 'generator.html?from=editor';
-  },
-  async pgSave(){
-    collect(); const d = pg.d;
-    if(!d.title){ toast('曲名を入れてね'); $('#pgTitle').focus(); return; }
-    let accent = null; if(d.jacket){ try{ accent = await avgColor(d.jacket); }catch(e){} }
-    const data = {accent, paper:d.paper || '', preview:d.preview || '', chorus:+d.chorus || 0, title:d.title, artist:d.artist, release:d.release, jacket:d.jacket, tags:d.tags, about:d.about, public:d.public, folder:d.artist};
-    const c = pg.id && state.mine.find(x => x.id === pg.id);
-    if(c) Object.assign(c, data); else state.mine.unshift({id:'m'+Date.now(), notes:[], ...data});
-    save(); closePage(); ui.side = 'mine'; ui.fArtist = ''; ui.fTags = []; renderMain(); toast('保存しました');
-  },
-  pgCancel(){ pg.id ? openPage(pg.id, 'view') : PG.pgBack(); },
-  pgEdit(){ pg.mode = 'edit'; renderPage(); $('#pgScroll').scrollTop = 0; },
-  pgDel(){
-    if(!confirm('このプロフ帳を削除しますか？')) return;
-    const id = pg.id;
-    state.mine = state.mine.filter(x => x.id !== id); state.got = state.got.filter(x => x.id !== id);
-    if(ui.exMine === id) ui.exMine = null;
-    save(); closePage(); renderMain(); toast('削除しました');
-  },
-};
-Object.assign(PG, {
-  pgLike(){ const k = pg.d.srcId || pg.d.id, i = state.liked.indexOf(k); i < 0 ? state.liked.push(k) : state.liked.splice(i, 1); save(); rerender(); },
-  pgCmt(){
-    openSheet(`<h2>コメントを送る</h2><textarea id="cmtText" class="box" maxlength="60" rows="3" placeholder="感想をひとことどうぞ（60文字まで）"></textarea>
-      <div class="actions"><button class="btn ghost" id="cmtNo">やめる</button><button class="btn" id="cmtOk">送る</button></div>`);
-    $('#cmtNo').onclick = closeSheet;
-    $('#cmtOk').onclick = () => {
-      const t = $('#cmtText').value.trim(); if(!t){ toast('コメントを入れてね'); return; }
-      pg.d.notes.push({from:'あなた', text:t});
-      const sv = state.got.find(c => c.srcId && c.srcId === pg.d.srcId); if(sv) sv.notes = [...pg.d.notes];
-      save(); sheetClose = rerender; closeSheet(); toast('コメントを送りました');
-    };
-  },
-});
-$('#pagev').addEventListener('click', e => { const b = e.target.closest('button'); if(b && pg && PG[b.id]) PG[b.id](); });
-$('#pagev').addEventListener('click', e => { const s = e.target.closest('.sw'); if(!s || !pg) return; pg.d.paper = s.dataset.p; rerender(); });
-$('#pagev').addEventListener('input', e => { if(e.target.id === 'pgAbout') autosize(e.target); });
-$('#pagev').addEventListener('change', async e => {
-  if(e.target.id !== 'pgFile' || !e.target.files[0]) return;
-  try{ collect(); pg.d.jacket = await readImage(e.target.files[0]); pg.d.jacketAuto = false; rerender(); }
-  catch(err){ toast('画像を読みこめませんでした'); }
-});
-
-/* ========== 曲名から曲情報をさがす（Appleの iTunes Search API） ========== */
-// キー不要の公開API。Apple Music API本体は開発者トークンの署名にサーバーが必要なため、まずはこちらを使っています。
-// 将来 Apple Music API に替えるときは、この MUSIC.search だけを差しかえればOK（戻り値の形は同じ）。
-const MUSIC = {
-  url: q => 'https://itunes.apple.com/search?' + new URLSearchParams({term:q, media:'music', entity:'song', country:'JP', lang:'ja_jp', limit:6}),
-  async search(q){
-    let j;
-    try{ const r = await fetch(this.url(q)); if(!r.ok) throw 0; j = await r.json(); }
-    catch(e){ j = await this.jsonp(q); }   // fetchが使えない環境ではJSONPで取得
-    return (j.results || []).filter(t => t.trackName).map(t => ({title:t.trackName, artist:t.artistName || '', album:t.collectionName || '', release:(t.releaseDate || '').slice(0, 10), art:(t.artworkUrl100 || '').replace('100x100bb', '600x600bb'), preview:t.previewUrl || ''}));
-  },
-  jsonp(q){
-    return new Promise((res, rej) => {
-      const cb = '_mus' + Date.now(), s = document.createElement('script'), tm = setTimeout(() => done(rej), 6000);
-      function done(f, v){ clearTimeout(tm); delete window[cb]; s.remove(); f(v); }
-      window[cb] = d => done(res, d); s.onerror = () => done(rej);
-      s.src = this.url(q) + '&callback=' + cb; document.head.appendChild(s);
-    });
-  },
-};
-let sgTimer, sgSeq = 0, sgList = [];
-function hideSugg(){ const s = $('#sugg'); if(s) s.hidden = true; }
-async function suggest(q){
-  const my = ++sgSeq, box = () => $('#sugg');
-  if(!box()) return;
-  const i = $('#pgTitle'), a = i.getBoundingClientRect(), b = $('#pagev .pc').getBoundingClientRect();
-  Object.assign(box().style, {top:(a.bottom - b.top + 4) + 'px', left:'44px', right:'16px'});
-  box().hidden = false; box().innerHTML = '<p class="sg-msg">さがしています…</p>';
-  try{
-    const list = await MUSIC.search(q);
-    if(my !== sgSeq || !box()) return;
-    sgList = list;
-    box().innerHTML = list.length
-      ? list.map((t, k) => `<button type="button" class="sg" data-i="${k}"><b>${esc(t.title)}</b><span>${esc(t.artist)}${t.album ? ' ・ ' + esc(t.album) : ''}${t.release ? ' ・ ' + t.release.replace(/-/g, '.') : ''}</span></button>`).join('') + '<p class="sg-msg sm">曲の情報は Apple の検索サービスから取得しています</p>'
-      : '<p class="sg-msg">見つかりませんでした。手入力もできるよ</p>';
-  }catch(e){ if(my === sgSeq && box()) box().innerHTML = '<p class="sg-msg">うまく取得できませんでした。手入力もできるよ</p>'; }
-}
-function queueSuggest(){
-  clearTimeout(sgTimer);
-  const q = $('#pgTitle').value.trim();
-  if(!q){ sgSeq++; hideSugg(); return; }
-  sgTimer = setTimeout(() => suggest(q), 450);
-}
-// APIのジャケット画像を取得できたら入れる（取り込めないときは、画像のリンクだけを使う）
-function artToDataURL(url){
-  return new Promise((res, rej) => {
-    const im = new Image(); im.crossOrigin = 'anonymous'; im.onerror = rej;
-    im.onload = () => { try{
-      const k = Math.min(1, 360 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
-      cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
-      cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); res(cv.toDataURL('image/jpeg', .82));
-    }catch(e){ rej(e); } };
-    im.src = url;
-  });
-}
-async function fetchJacket(url){
-  if(!okJk(url)) return;
-  let j = ''; try{ j = await artToDataURL(url); }catch(e){ j = url; }
-  if(!pg || pg.mode !== 'edit') return;
-  collect(); pg.d.jacket = j; pg.d.jacketAuto = true; rerender(); toast('ジャケット写真も入れたよ');
-}
-$('#pagev').addEventListener('input', e => { if(e.target.id === 'pgTitle') queueSuggest(); });
-$('#pagev').addEventListener('compositionend', e => { if(e.target.id === 'pgTitle') queueSuggest(); });
-$('#pagev').addEventListener('click', e => {
-  const b = e.target.closest('.sg');
-  if(b){
-    const t = sgList[+b.dataset.i]; if(!t) return;
-    $('#pgTitle').value = t.title; $('#pgArtist').value = t.artist;
-    if(t.release) $('#pgRelease').value = t.release;
-    collect(); hideSugg(); toast('アーティストとリリース日を入れたよ');
-    pg.d.preview = okPrev(t.preview) ? t.preview : ''; pg.d.chorus = 0;
-    if(t.art && (!pg.d.jacket || pg.d.jacketAuto)) fetchJacket(t.art);
-    rerender();
-    return;
-  }
-  if(!e.target.closest('#sugg') && e.target.id !== 'pgTitle') hideSugg();
-});
-
-/* ========== 左メニュー（プロフィール・通知・交換履歴・いいね） ========== */
-const IC2 = {
-  person: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-6.5 8-6.5s7 2 8 6.5"/>', 22, 2),
-  bell: svg('<path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 2h-15zM10 21h4"/>', 22, 2),
-  swap: svg('<path d="M7 7h12l-3-3M17 17H5l3 3"/>', 22, 2),
-  heart: svg('<path d="M12 20.5s-7.5-4.6-7.5-10a4.3 4.3 0 0 1 7.5-2.8 4.3 4.3 0 0 1 7.5 2.8c0 5.4-7.5 10-7.5 10z"/>', 22, 2),
-  menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>', 20, 2.4),
-  sort: svg('<path d="M8 4v16M4 16l4 4 4-4M16 20V4M12 8l4-4 4 4"/>', 20, 2.2),
-};
-const avatarHTML = (icon = state.profile.icon) => okJk(icon) ? `<img src="${icon}" alt="">` : IC2.person;
-function renderAvatar(){ $('#menuBtn').innerHTML = avatarHTML(); }
-function renderDrawer(){
-  const p = state.profile;
-  $('#drawer .dr-panel').innerHTML = `<button class="dr-user" data-go="profile"><span class="avatar big">${avatarHTML()}</span><span class="dr-name"><b>${esc(p.name)}</b><small>@${esc(p.uid)}</small></span></button>
-    <p class="dr-follow"><b>0</b> フォロー　<b>0</b> フォロワー</p>
-    <nav class="dr-nav">${[['profile',IC2.person,'プロフィール'],['notice',IC2.bell,'通知'],['history',IC2.swap,'交換履歴'],['liked',IC2.heart,'いいねしたプロフ帳']].map(([k, i, l]) => `<button data-go="${k}">${i}<span>${l}</span></button>`).join('')}</nav>`;
-}
-function openDrawer(){ renderDrawer(); $('#drawer').hidden = false; $('#drawer .dr-panel').focus(); }
-function closeDrawer(){ $('#drawer').hidden = true; }
-$('#menuBtn').onclick = openUP;
-$('#drawer').addEventListener('click', e => {
-  if(e.target.id === 'drawer'){ closeDrawer(); return; }
-  const b = e.target.closest('[data-go]'); if(b){ closeDrawer(); openSub(b.dataset.go); }
-});
-document.addEventListener('keydown', e => { if(e.key === 'Escape') closeDrawer(); });
-// 右にスライドしてもメニューが出る
-let swX = null, swY = 0;
-$('#v-main').addEventListener('pointerdown', e => { swX = e.clientX; swY = e.clientY; });
-$('#v-main').addEventListener('pointerup', e => { if(swX === null) return; const dx = e.clientX - swX, dy = e.clientY - swY; swX = null; if(dx > 80 && Math.abs(dy) < 50) openUP(); });
-$('#v-main').addEventListener('pointercancel', () => swX = null);
-
-let sub = null, pfd = null;
-const SUBT = {profile:'プロフィール', notice:'通知', history:'交換履歴', liked:'いいねしたプロフ帳'};
-const genresHTML = () => pfd.genres.map(t => `<span class="t">#${esc(t)}</span>`).join('')
-  + `<button type="button" class="addtag" id="pfGenre">${IC.plus}タグをえらぶ</button><button type="button" class="addtag" id="pfAuto">プロフ帳から自動でえらぶ</button>`;
-function openSub(k){
-  sub = k; if(k === 'profile') pfd = {...state.profile, genres:[...state.profile.genres]};
-  renderSub(); $('#subv').hidden = false; $('#subScroll').scrollTop = 0;
-}
-function closeSub(){ $('#subv').hidden = true; sub = null; }
-function renderSub(){
-  let body = '';
-  if(sub === 'profile'){
-    body = `<div class="sub-card"><div class="pf-head"><button type="button" class="avatar huge" id="pfIcon" aria-label="アイコン画像を変える">${avatarHTML(pfd.icon)}</button><input type="file" id="pfFile" accept="image/*" hidden>
-        <p class="pf-follow"><b>0</b> フォロー　<b>0</b> フォロワー</p></div>
-      <div><div class="lab">ユーザーネーム</div><input class="box" id="pfName" maxlength="20" autocomplete="off" value="${esc(pfd.name)}"></div>
-      <div><div class="lab">ユーザーID（英数字と _ ）</div><input class="box" id="pfUid" maxlength="20" autocomplete="off" autocapitalize="none" value="${esc(pfd.uid)}"></div>
-      <div><div class="lab">自己紹介文</div><textarea class="box" id="pfBio" maxlength="120" rows="4" placeholder="好きな音楽や、ひとことを書いてみよう">${esc(pfd.bio)}</textarea></div>
-      <div><div class="lab">好みの曲のジャンル</div><div class="tg">${genresHTML()}</div></div></div>
-      <div class="pg-actions"><button class="btn" id="pfSave">保存する</button></div>`;
-  }else if(sub === 'notice'){
-    const ns = state.mine.flatMap(c => (c.notes || []).map(n => ({...n, song:c.title}))).reverse();
-    body = ns.length ? `<ul class="sub-list">${ns.map(n => `<li><b>${esc(n.from)}さん</b>が「${esc(n.song)}」にコメントしました<p>${esc(n.text)}</p></li>`).join('')}</ul>` : '<p class="notes-empty">まだ通知はありません。</p>';
-  }else if(sub === 'history'){
-    body = state.history.length ? `<ul class="sub-list">${state.history.map(x => `<li><b>${esc(x.user)}さん</b>と交換<p>渡した曲：${esc(x.gave || '—')}／もらった曲：${esc(x.got)}</p><small>${new Date(x.ts).toLocaleDateString('ja-JP')}</small></li>`).join('')}</ul>` : '<p class="notes-empty">まだ交換していません。</p>';
-  }else if(sub === 'liked'){
-    const cs = state.liked.map(findCard).filter(Boolean);
-    body = cs.length ? `<div class="grid sub-grid">${cs.map(c => cardHTML(c, true)).join('')}</div>` : '<p class="notes-empty">いいねしたプロフ帳はまだありません。</p>';
-  }
-  $('#subv').innerHTML = `<div class="pg" id="subScroll"><div class="pg-top"><button type="button" class="pg-back" id="subBack" aria-label="もどる">${IC.back}</button><h1>${SUBT[sub]}</h1><span></span></div>${body}</div>`;
-}
-function collectPf(){ if(sub === 'profile') Object.assign(pfd, {name:$('#pfName').value.trim(), uid:$('#pfUid').value.trim(), bio:$('#pfBio').value.trim()}); }
-function saveProfile(){
-  collectPf();
-  if(!pfd.name){ toast('ユーザーネームを入れてね'); return; }
-  if(!/^[A-Za-z0-9_]{3,20}$/.test(pfd.uid)){ toast('ユーザーIDは3〜20文字の英数字と _ で入れてね'); return; }
-  state.profile = {...pfd, genres:[...pfd.genres]}; save(); renderAvatar(); if(up.open) renderUP(); closeSub(); toast('保存しました');
-}
-$('#subv').addEventListener('click', e => {
-  const c = e.target.closest('.card'); if(c && sub === 'liked'){ openPage(c.dataset.id, 'view'); return; }
-  const b = e.target.closest('button'); if(!b) return;
-  if(b.id === 'subBack') closeSub();
-  if(b.id === 'pfIcon') $('#pfFile').click();
-  if(b.id === 'pfSave') saveProfile();
-  if(b.id === 'pfGenre'){ collectPf(); openTagPicker(pfd.genres, '好みのジャンルをえらぶ', renderSub); }
-  if(b.id === 'pfAuto'){
-    collectPf(); const cnt = {}; state.mine.forEach(x => (x.tags || []).forEach(t => cnt[t] = (cnt[t] || 0) + 1));
-    const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
-    if(!top.length){ toast('まだタグを付けたプロフ帳がないよ'); return; }
-    pfd.genres = top; renderSub();
-  }
-});
-$('#subv').addEventListener('change', async e => {
-  if(e.target.id !== 'pfFile' || !e.target.files[0]) return;
-  try{ collectPf(); pfd.icon = await readImage(e.target.files[0]); renderSub(); }catch(err){ toast('画像を読みこめませんでした'); }
-});
-
-/* ========== ユーザープロフィール画面（view profile）＋ すべてのプロフ帳 ========== */
-const up = {open:false, face:'front', busy:false};
-function viewCards(list){   // メイン画面と同じ「絞り込み」「並び替え」を適用する
-  let shown = list.filter(c => (!ui.fArtist || c.artist === ui.fArtist) && ui.fTags.every(t => (c.tags || []).includes(t)));
-  if(ui.sortMode === 'artist') shown = [...shown].sort((a, b) => COLL.compare(a.artist || '\uffff', b.artist || '\uffff') || COLL.compare(a.title, b.title));
-  return shown;
-}
-function openUP(){ up.open = true; up.face = 'front'; renderUP(); $('#upv').hidden = false; }
-function closeUP(){ $('#upv').hidden = true; up.open = false; }
-function upFront(){
-  const p = state.profile, recent = state.mine.slice(0, 7);
-  return `<div class="up-head"><div class="avatar xl">${avatarHTML()}<i class="stk st-star2 mini"></i></div>
-      <div class="up-id"><span class="lab2">name</span><b class="up-name">${esc(p.name)}</b><span class="up-uid">@${esc(p.uid)}</span><span class="up-fol">フォロー 0　フォロワー 0</span></div>
-      <button type="button" class="up-edit" id="upEdit" aria-label="プロフィールを編集">${IC.pen}</button></div>
-    <h3 class="up-h">自己紹介</h3><p class="up-bio">${esc(p.bio) || 'まだ自己紹介がありません。'}</p>
-    <h3 class="up-h">すきなタグ</h3><div class="flags">${p.genres.length ? p.genres.map(t => `<span class="flag">${esc(t)}</span>`).join('') : '<span class="none">タグはまだありません</span>'}</div>
-    <h3 class="up-h">最近のプロフ</h3><div class="recent">${recent.length ? recent.map(c => cardHTML(c)).join('') : '<p class="none">まだプロフ帳がありません</p>'}</div>
-    <div class="up-links"><button type="button" data-go="notice">通知</button><button type="button" data-go="history">交換履歴</button><button type="button" data-go="liked">いいねしたプロフ帳</button></div>`;
-}
-function upAll(){
-  const cs = viewCards(state.mine);
-  return `<div class="up-head2"><div class="avatar md">${avatarHTML()}<i class="stk st-star2 mini"></i></div><h3 class="up-h2">すべてのプロフ帳</h3>
-      <button type="button" class="gpill" id="upFilter">${IC2.menu}絞り込み</button></div>
-    <div class="up-grid">${cs.length ? cs.map(c => cardHTML(c)).join('') : '<p class="none">条件に合うプロフ帳がありません。</p>'}</div>`;
-}
-function renderUP(){
-  const front = up.face === 'front', label = front ? 'プロフ一覧へ' : 'プロフィールへ';
-  $('#upv').innerHTML = `<div class="up"><i class="pencil" aria-hidden="true"></i><i class="stk st-star a2"></i><i class="stk st-star2 b2"></i><i class="stk st-heart c2"></i><i class="stk st-star d2"></i>
-    <h1 class="tapetitle">view profile</h1>
-    <div class="sheetwrap"><div class="paper" id="upPaper"><i class="holes2"></i><div class="paper-in">${front ? upFront() : upAll()}</div></div>
-      <button type="button" class="flap" id="upFlip" aria-label="${label}"><span class="fl-t">${label}</span><i class="fl-c"></i></button></div></div>`;
-}
-function flipUP(){
-  const el = $('#upPaper'); if(!el || up.busy) return; up.busy = true;
-  const swap = () => { up.face = up.face === 'front' ? 'all' : 'front'; renderUP(); };
-  if(matchMedia('(prefers-reduced-motion:reduce)').matches){ swap(); up.busy = false; return; }
-  const T = d => ({transform:`perspective(1200px) rotateY(${d}deg)`});
-  el.animate([T(0), T(-100)], {duration:300, easing:'ease-in', fill:'forwards'}).onfinish = () => {
-    swap(); $('#upPaper').animate([T(-100), T(0)], {duration:340, easing:'ease-out'}).onfinish = () => { up.busy = false; };
-  };
-}
-$('#upv').addEventListener('click', e => {
-  const c = e.target.closest('.card'); if(c){ openPage(c.dataset.id, 'view'); return; }
-  const b = e.target.closest('button'); if(!b) return;
-  if(b.id === 'upFlip') flipUP();
-  if(b.id === 'upEdit') openSub('profile');
-  if(b.id === 'upFilter'){ const s = ui.side; ui.side = 'mine'; openFilter(); ui.side = s; }
-  if(b.dataset.go) openSub(b.dataset.go);
-});
-
-/* ========== サビ再生（Appleの30秒プレビューから、サビの位置だけ流す） ========== */
-IC.play = svg('<path d="M8 5v14l11-7z"/>', 22, 2);
-IC.pause = svg('<path d="M8 5v14M16 5v14"/>', 22, 2.6);
-const au = new Audio(); au.preload = 'auto';
-const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
-let audioCard = null, audioEnd = 0, fadeT = 0;
-const CHORUS_LEN = 12;   // サビとして流す秒数
-function unlockAudio(){ try{ au.src = SILENT; au.play().catch(() => {}); }catch(e){} }   // 指で触れたときに、あとで音が鳴らせるようにする
-function stopAudio(){ clearInterval(fadeT); au.pause(); au.volume = 1; audioCard = null; syncPlayUI(); }
-function playChorus(c){
-  if(!c || !okPrev(c.preview)) return Promise.resolve(false);
-  clearInterval(fadeT); au.pause(); audioCard = c;
-  const start = Math.max(0, Math.min(+c.chorus || 0, 25));
-  au.src = c.preview; au.volume = 1; audioEnd = start + CHORUS_LEN;
-  au.addEventListener('loadedmetadata', () => { au.currentTime = start; }, {once:true});
-  fadeT = setInterval(() => {
-    const left = audioEnd - au.currentTime;
-    if(au.currentTime > 0 && left <= 0) stopAudio(); else if(left < 1.5 && au.currentTime > 0) au.volume = Math.max(0, left / 1.5);
-  }, 100);
-  return au.play().then(() => true).catch(() => { clearInterval(fadeT); audioCard = null; syncPlayUI(); return false; });
-}
-function syncPlayUI(){
-  document.querySelectorAll('[data-play]').forEach(b => {
-    const on = !!audioCard && !au.paused && !!pg && audioCard === pg.d;
-    b.setAttribute('aria-pressed', on);
-    if(b.id === 'pgTry') b.textContent = on ? '■ とめる' : '▶ ためし聴き'; else b.innerHTML = on ? IC.pause : IC.play;
-  });
-}
-['play', 'pause', 'ended'].forEach(ev => au.addEventListener(ev, syncPlayUI));
-const nz = s => String(s || '').toLowerCase().replace(/[\s・]/g, '');
-async function lookupPreview(c){   // 曲名とアーティストが合う曲の音源だけを使う
-  if(okPrev(c.preview)) return;
-  try{
-    const r = await MUSIC.search(c.title + ' ' + c.artist);
-    const t = r.find(x => okPrev(x.preview) && nz(x.title) === nz(c.title) && (nz(x.artist).includes(nz(c.artist)) || nz(c.artist).includes(nz(x.artist))));
-    if(t) c.preview = t.preview;
-  }catch(e){}
-}
-const chorusHTML = d => `<div><h2 class="sh">サビの位置</h2><div class="chor"><button type="button" class="pcb" id="pgTry" data-play>▶ ためし聴き</button>
-  <input type="range" id="pgChorus" min="0" max="25" step="1" value="${+d.chorus || 0}" aria-label="サビの開始位置（秒）"><output id="pgChorusV">${+d.chorus || 0}秒</output></div>
-  <p class="none">Appleの30秒プレビューの中で、サビが始まる位置を選んでね。そこから約${CHORUS_LEN}秒を流します。（音源：Apple）</p></div>`;
-const togglePlay = c => { (audioCard === c && !au.paused) ? stopAudio() : playChorus(c); };
-Object.assign(PG, { pgPlay(){ togglePlay(pg.d); }, pgPlayX(){ togglePlay(pg.d); }, pgTry(){ togglePlay(pg.d); } });
-$('#pagev').addEventListener('input', e => { if(e.target.id !== 'pgChorus') return; pg.d.chorus = +e.target.value; $('#pgChorusV').textContent = e.target.value + '秒'; });
-$('#pagev').addEventListener('change', e => { if(e.target.id === 'pgChorus' && audioCard === pg.d) playChorus(pg.d); });
-
-// 文章メーカーから戻ってきたとき：書きかけのページを開き直し、「この曲について」に文章を入れる
-function restoreDraft(){
-  try{
-    const raw = localStorage.getItem(DRAFT), gen = localStorage.getItem(GEN);
-    localStorage.removeItem(DRAFT); localStorage.removeItem(GEN);
-    if(!raw) return;
-    const dr = JSON.parse(raw);
-    if(!dr || !dr.d || Date.now() - dr.ts > 6 * 3600e3) return;
-    const d = dr.d;
-    d.tags = (d.tags || []).filter(t => TAGS.includes(t));
-    if(!okJk(d.jacket)) d.jacket = '';
-    if(gen) d.about = gen;
-    openPage(dr.id && findCard(dr.id) ? dr.id : null, 'edit', d);
-    if(gen) toast('「この曲について」に入れたよ');
-  }catch(e){}
-}
-
-/* ========== 交換画面 ========== */
-const EXS = {menu:'#exMenu', slide:'#exSlide', got:'#exGot'};
-function myExCard(){ return state.mine.find(c => c.id === ui.exMine) || state.mine[0] || null; }
-function illHTML(a){
-  return `<div class="ill" style="${accStyle(a)}"><i class="rings"></i><i class="ln" style="top:30px"></i><i class="ln" style="top:62px"></i><i class="ln" style="top:94px"></i>
-    <i class="ph"></i><i class="dot" style="top:128px"></i><i class="ch" style="left:34px;width:52px"></i><i class="ch" style="left:94px;width:32px"></i><i class="ch" style="left:134px;width:36px"></i><i class="dot" style="top:188px"></i></div>`;
-}
-function showEx(step){
-  ui.exStep = step;
-  if(step !== 'got') stopAudio();
-  Object.entries(EXS).forEach(([k, sel]) => $(sel).hidden = k !== step);
-  if(step === 'menu'){
-    const c = myExCard(); ui.exMine = c ? c.id : null;
-    $('#exMine').innerHTML = c
-      ? `<div class="exc">${cardHTML(c)}</div><div class="ex-info"><div class="ex-song">♪ ${esc(c.title)}</div><button class="btn ghost" id="exChange">交換に出す曲を変える</button></div>`
-      : '<p class="ex-none">まだプロフ帳がありません。<br>メインで1枚書いてみよう。</p>';
-  }
-  if(step === 'slide'){ $('#slideIll').innerHTML = illHTML(myExCard()?.accent); $('#exSlide').classList.remove('touched'); }
-  if(step === 'got'){ const g = $('#gotCard'); g.innerHTML = illHTML(ui.received.accent); g.classList.remove('come'); void g.offsetWidth; g.classList.add('come');
-    ui.autoPlayed = false; playChorus(ui.received).then(ok => ui.autoPlayed = ok); }
-}
-function startExchange(partner){
-  if(!myExCard()){ toast('先にプロフ帳を書いてね'); return; }
-  ui.exOther = partner; showEx('slide');
-}
-$('#v-ex').addEventListener('click', e => {
-  const b = e.target.closest('button'); if(!b) return;
-  if(b.id === 'exChange'){
-    openSheet(`<h2>交換に出す曲をえらぶ</h2><div class="pickgrid" id="pg">${state.mine.map(cardHTML).join('')}</div>`);
-    $('#pg').onclick = ev => { const c = ev.target.closest('.card'); if(!c) return; ui.exMine = c.dataset.id; closeSheet(); showEx('menu'); };
-  }
-  if(b.id === 'exRandom') startExchange(OTHERS[Math.floor(Math.random() * OTHERS.length)]);
-  if(b.id === 'exAI'){   // 同じタグの多い曲を優先して選ぶ
-    const my = myExCard(); if(!my){ toast('先にプロフ帳を書いてね'); return; }
-    const score = o => o.tags.filter(t => my.tags.includes(t)).length + Math.random() * .5;
-    startExchange([...OTHERS].sort((a, b) => score(b) - score(a))[0]);
-  }
-  if(b.id === 'exFind') findFriend();
-});
-function findFriend(){
-  const id = $('#exId').value.trim().toLowerCase(), pool = OTHERS.filter(o => o.uid === id);
-  if(!pool.length){ toast('そのIDの人は見つかりませんでした'); return; }
-  startExchange(pool[Math.floor(Math.random() * pool.length)]);
-}
-$('#exId').addEventListener('keydown', e => { if(e.key === 'Enter') findFriend(); });
-
-// 上にスライド → 交換
-const sc = $('#slideCard'); let y0 = null, busy = false;
-sc.addEventListener('pointerdown', e => { if(busy) return; unlockAudio(); y0 = e.clientY; sc.setPointerCapture(e.pointerId); sc.classList.add('drag'); $('#exSlide').classList.add('touched'); });
-sc.addEventListener('pointermove', e => { if(y0 === null) return; const dy = Math.min(0, e.clientY - y0); sc.style.transform = `translateY(${dy}px) rotate(${dy / 40}deg)`; });
-sc.addEventListener('pointerup', e => { if(y0 === null) return; const dy = e.clientY - y0; y0 = null; sc.classList.remove('drag'); dy < -100 ? flyAway() : sc.style.transform = ''; });
-sc.addEventListener('pointercancel', () => { y0 = null; sc.classList.remove('drag'); sc.style.transform = ''; });
-sc.addEventListener('keydown', e => { if(['ArrowUp','Enter',' '].includes(e.key)){ e.preventDefault(); unlockAudio(); flyAway(); } });
-function flyAway(){
-  if(busy) return; busy = true;
-  sc.style.transition = 'transform .4s ease-in, opacity .4s'; sc.style.transform = 'translateY(-120vh)'; sc.style.opacity = '0';
-  setTimeout(async () => { await doExchange(); sc.removeAttribute('style'); busy = false; }, 420);
-}
-async function doExchange(){
-  const o = ui.exOther, mine = myExCard(); let accent = null;
-  try{ accent = await avgColor(o.jacket); }catch(e){}
-  await Promise.race([lookupPreview(o), new Promise(r => setTimeout(r, 2500))]);   // サビ用の音源をさがす
-  let rec = state.got.find(c => c.srcId === o.id);   // 交換したら自動で保存（同じ曲は二重に入れない）
-  if(!rec){
-    rec = {id:'g'+Date.now(), srcId:o.id, title:o.title, artist:o.artist, folder:o.artist, release:o.release, jacket:o.jacket,
-      tags:[...o.tags], about:o.comment, accent, from:o.user, public:true, notes:[], preview:o.preview || '', chorus:o.chorus || 0};
-    state.got.unshift(rec);
-  }
-  ui.received = rec;
-  if(!rec.preview && o.preview){ rec.preview = o.preview; rec.chorus = o.chorus || 0; }
-  state.history.unshift({ts:Date.now(), user:o.user, gave:mine ? mine.title : '', got:o.title, id:rec.id});
-  if(mine){ mine.notes = mine.notes || []; mine.notes.push({from:o.user, text:COMMENTS[Math.floor(Math.random() * COMMENTS.length)]}); }
-  save(); showEx('got');
-}
-// 交換後画面1：タッチで画面2へ
-function openX(){
-  if(!ui.autoPlayed){ ui.autoPlayed = true; playChorus(ui.received); }
-  pg = {id:null, mode:'view', kind:'got', x:true, d:ui.received};
-  renderPage(); const v = $('#pagev'); v.classList.add('ex'); v.hidden = false; $('#pgScroll').scrollTop = 0;
-}
-$('#exGot').addEventListener('click', openX);
-$('#exGot').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openX(); } });
-
-/* ========== 探す画面 ========== */
-function renderTagbar(){
-  $('#tagbar').innerHTML = ui.tags.map(t => `<button class="chip on" data-r="${esc(t)}" aria-label="${esc(t)}をはずす">#${esc(t)} ×</button>`).join('')
-    + '<button class="chip add" id="tagAdd">＋ タグで絞りこむ</button>';
-}
-$('#tagbar').onclick = e => {
-  const b = e.target.closest('.chip'); if(!b) return;
-  if(b.id === 'tagAdd'){ openTagPicker(ui.tags, 'タグで絞りこむ', () => { renderTagbar(); renderSearch(); }); return; }
-  ui.tags = ui.tags.filter(t => t !== b.dataset.r); renderTagbar(); renderSearch();
-};
-renderTagbar();
-$('#mag').onclick = () => { const q = $('#q'); q.hidden = !q.hidden; $('#mag').classList.toggle('on', !q.hidden); if(!q.hidden) q.focus(); else { q.value=''; ui.q=''; renderSearch(); } };
-$('#q').oninput = e => { ui.q = e.target.value.trim().toLowerCase(); renderSearch(); };
-$('#sortbar').onclick = e => { const b = e.target.closest('.chip'); if(!b) return; ui.sort = b.dataset.s; document.querySelectorAll('#sortbar .chip').forEach(c => c.classList.toggle('on', c === b)); renderSearch(); };
-$('#sgrid').onclick = e => { const c = e.target.closest('.card'); if(c) openDetail(c.dataset.id); };
-
-function renderSearch(){
-  const pub = [...OTHERS, ...state.mine.filter(c => c.public !== false)];
-  const hits = pub.filter(c =>
-    ui.tags.every(t => (c.tags||[]).includes(t)) &&
-    (!ui.q || (c.title + c.artist).toLowerCase().includes(ui.q)));
-  if(ui.sort === 'like') hits.sort((a, b) => likeCount(b.id) - likeCount(a.id));
-  $('#count').textContent = ui.tags.length ? `${ui.tags.map(t => '#'+t).join(' ')} の組み合わせ：${hits.length}件` : `公開中のプロフ帳：${hits.length}件`;
-  $('#sgrid').innerHTML = hits.length ? hits.map(c => cardHTML(c, true)).join('') : '<p class="empty">条件に合うプロフ帳がありません。<br>タグを減らしてみてください。</p>';
-}
-
-renderMain();
-renderAvatar();
-restoreDraft();
-</script>
+      <section class="view" id="v-editor">
+        <div class="editor-head"><button class="back-btn" id="editorBack">← 戻る</button><span class="eyebrow">MY MUSIC PROFILE</span><button class="text-btn" id="deleteCard">削除</button></div>
+        <div class="paper editor-paper">
+          <div class="editor-title"><span class="ring">◌ ◌ ◌</span><h1 id="editorHeading">プロフ帳をつくる</h1></div>
+          <form id="cardForm">
+            <div class="cover-preview" id="coverPreview"><span>♪</span><small>JACKET PHOTO</small></div>
+            <label class="upload-btn">ジャケット画像を選ぶ<input type="file" id="coverFile" accept="image/*" hidden></label>
+            <div class="field"><label for="songTitle">曲名 <small>必須・60文字まで</small></label><input id="songTitle" maxlength="60" required placeholder="曲名を入力してね"><div id="suggestions" class="suggestions"></div></div>
+            <div class="field"><label for="artistName">アーティスト名 <small>必須</small></label><input id="artistName" required placeholder="アーティスト名"></div>
+            <div class="field"><label for="releaseDate">リリース日</label><input id="releaseDate" type="date"></div>
+            <div class="field-row"><label class="switch-label">公開する <input id="isPublic" type="checkbox" checked><span class="switch"></span></label><label class="field compact">紙の色<select id="paperColor"><option value="auto">自動</option><option value="#fffaf0">ミルク</option><option value="#f6e5e2">さくら</option><option value="#e5eee4">ミント</option><option value="#e8e9f4">ラベンダー</option><option value="#f5edcf">レモン</option><option value="#e8e0d4">クラフト</option></select></label></div>
+            <div class="field"><label>タグを選ぶ <small>複数選択OK</small></label><div id="tagPicker" class="tag-picker"></div></div>
+            <div class="field"><label for="aboutText">この曲について <small>600文字まで</small></label><textarea id="aboutText" maxlength="600" rows="5" placeholder="この曲の好きなところ、思い出など…"></textarea><button type="button" class="secondary-btn" id="openGenerator">文章メーカーでつくる ↗</button></div>
+            <div class="field"><label for="chorusStart">サビの開始位置 <small>プレビュー音源がある場合</small></label><div class="range-row"><input id="chorusStart" type="range" min="0" max="25" value="0"><output id="chorusValue">0秒</output></div><audio id="previewAudio" controls class="audio hidden"></audio></div>
+            <button class="primary-btn full" type="submit">このプロフ帳を保存する</button>
+          </form>
+        </div>
+      </section>
+    </main>
+    <nav class="tabbar" aria-label="メインナビゲーション">
+      <button data-view="v-ex"><span>⇄</span><small>交換</small></button>
+      <button data-view="v-main" class="active"><span>▤</span><small>マイノート</small></button>
+      <button data-view="v-search"><span>⌕</span><small>さがす</small></button>
+    </nav>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"><div class="modal-card" id="modalContent"></div></div>
+  <script src="app.js"></script>
 </body>
 </html>
